@@ -99,3 +99,18 @@ h2 {
   padding-top: 1rem;
   padding-bottom: 1rem;
 }
+
+.pd-b-sm {
+  padding-bottom: 1rem;
+}
+
+mat-form-field {
+  padding-bottom: 1rem;
+  padding-right: 1rem;
+}
+
+.form-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
