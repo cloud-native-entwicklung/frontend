@@ -5,7 +5,6 @@ import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
 import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
 
-
 @Component({
   selector: 'app-root',
   imports: [
@@ -21,6 +20,7 @@ import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
   styleUrl: './app.component.scss'
 })
 export class AppComponent {
+
   protected readonly navigation = [
     {
       routerLink: '/recipes/new',

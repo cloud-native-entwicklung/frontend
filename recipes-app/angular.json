@@ -85,7 +85,8 @@
         "test": {
           "builder": "@angular-builders/jest:run",
           "options": {
-            "config": "./jest.config.ts"
+            "config": "./jest.config.ts",
+            "tsConfig": "tsconfig.spec.json"
           }
         }
       }
