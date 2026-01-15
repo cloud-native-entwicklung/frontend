@@ -14,3 +14,7 @@ export interface RecipeDto {
   ingredients: IngredientDto[];
   preparation: string;
 }
+
+/** DTO für das Erstellen oder Aktualisieren eines Rezepts (ohne ReadOnly-Attribute). */
+export type RecipeRequestDto = Omit<RecipeDto, 'id' | 'lastEdited'>;
+

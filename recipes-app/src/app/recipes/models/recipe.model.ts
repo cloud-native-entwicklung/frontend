@@ -14,3 +14,10 @@ export interface Recipe {
   ingredients: Ingredient[];
   preparation: string;
 }
+
+/** Ein Rezept-Entwurf aus einer Benutzereingabe (vor dem Speichern, ohne ReadOnly-Attribute). */
+export type RecipeDraft = Omit<Recipe, 'id' | 'lastEdited'>;
+
+/** Ein Rezept aus einem Formular zum Aktualisieren (mit ID, aber ohne lastEdited). */
+export type RecipeUpdate = Omit<Recipe, 'lastEdited'>;
+

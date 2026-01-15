@@ -41,3 +41,42 @@ export function mapIngredientUnitDtoToIngredientUnit(unitDto: IngredientUnitDto)
       throw new Error(`Unknown ingredient unit: ${unitDto}`);
   }
 }
+
+export function mapIngredientUnitToIngredientUnitDto(unit: IngredientUnit): IngredientUnitDto {
+  switch (unit) {
+    case IngredientUnit.PIECES:
+      return 'pieces';
+    case IngredientUnit.GRAMS:
+      return 'grams';
+    case IngredientUnit.KILOGRAMS:
+      return 'kilograms';
+    case IngredientUnit.MILLILITERS:
+      return 'milliliters';
+    case IngredientUnit.LITERS:
+      return 'liters';
+    case IngredientUnit.TEASPOONS:
+      return 'teaspoons';
+    case IngredientUnit.TABLESPOONS:
+      return 'tablespoons';
+    case IngredientUnit.CUPS:
+      return 'cups';
+    case IngredientUnit.CLOVES:
+      return 'cloves';
+    case IngredientUnit.PINCHES:
+      return 'pinches';
+    case IngredientUnit.PACKAGES:
+      return 'packages';
+    case IngredientUnit.CANS:
+      return 'cans';
+    case IngredientUnit.BOTTLES:
+      return 'bottles';
+    case IngredientUnit.SLICES:
+      return 'slices';
+    case IngredientUnit.SPRIGS:
+      return 'sprigs';
+    case IngredientUnit.STALKS:
+      return 'stalks';
+    case IngredientUnit.CUBES:
+      return 'cubes';
+  }
+}
