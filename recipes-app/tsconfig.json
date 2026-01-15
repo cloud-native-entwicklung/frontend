@@ -21,6 +21,7 @@
     "useDefineForClassFields": false,
     "baseUrl": "src",
     "paths": {
+      "@app/shared": ["app/shared/index.ts"],
       "@app/environments": ["environments/index.ts"]
     }
   },
