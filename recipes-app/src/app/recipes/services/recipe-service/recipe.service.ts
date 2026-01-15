@@ -4,12 +4,13 @@ import {map, Observable} from "rxjs";
 import {mapRecipeDraftToRecipeRequestDto, mapRecipeDtoToRecipe} from "./mappings/recipe-dto.mapping";
 import {HttpClient} from "@angular/common/http";
 import {RecipeDto} from "./models/recipe-dto.model";
+import {environment} from "@app/environments";
 
 @Injectable({
   providedIn: 'root'
 })
 export class RecipeService {
-  private readonly baseUrl = 'http://localhost:3000/recipes';
+  private readonly baseUrl = `${environment.apiBaseUrl}/recipes`;
   private readonly httpClient = inject(HttpClient);
 
   public getAllRecipes(): Observable<Recipe[]> {
