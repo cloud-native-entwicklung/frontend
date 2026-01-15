@@ -7,9 +7,11 @@ import {distinctUntilChanged, switchMap} from "rxjs";
 import {RecipeInfoListComponent} from "../recipe-info-list/recipe-info-list.component";
 import {RecipeIngredientListComponent} from "../recipe-ingredient-list/recipe-ingredient-list.component";
 import {RecipePreparationComponent} from "../recipe-preparation/recipe-preparation.component";
-import {Router} from "@angular/router";
+import {Router, RouterLink} from "@angular/router";
 import {MatDivider} from "@angular/material/divider";
 import {DeleteButtonComponent} from "@app/shared";
+import {MatIcon} from "@angular/material/icon";
+import {MatAnchor, MatButton} from "@angular/material/button";
 
 @Component({
   selector: 'app-recipe-detail',
@@ -19,6 +21,10 @@ import {DeleteButtonComponent} from "@app/shared";
     RecipePreparationComponent,
     MatDivider,
     DeleteButtonComponent,
+    RouterLink,
+    MatIcon,
+    MatButton,
+    MatAnchor
   ],
   templateUrl: './recipe-detail.component.html'
 })
