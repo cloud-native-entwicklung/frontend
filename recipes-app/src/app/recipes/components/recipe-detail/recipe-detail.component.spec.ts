@@ -3,21 +3,19 @@ import {provideLocationMocks} from '@angular/common/testing';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {of} from 'rxjs';
 import {Location} from '@angular/common';
-import {provideRouter, withComponentInputBinding} from '@angular/router';
-import {beforeEach, describe, it, vi} from 'vitest';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {RouterTestingHarness} from '@angular/router/testing';
+import {UrlSegment} from '@angular/router';
 import {RecipeDetailComponent} from './recipe-detail.component';
 import {createRecipeServiceMock} from "../../../../test/app";
 import {Recipe} from '../../models/recipe.model';
-import { Difficulty } from '../../models/difficulty.model';
-import { IngredientUnit } from '../../models/ingredient-unit.model';
-import { RecipeService } from '../../services/recipe-service/recipe.service';
+import {Difficulty} from '../../models/difficulty.model';
+import {IngredientUnit} from '../../models/ingredient-unit.model';
+import {RecipeService} from '../../services/recipe-service/recipe.service';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {createRoutingFactory, SpectatorRouting} from "@ngneat/spectator/vitest";
 
 describe(RecipeDetailComponent.name, () => {
 
-  let fixture: ComponentFixture<RecipeDetailComponent>;
-  let componentInstance: RecipeDetailComponent;
+  let spectator: SpectatorRouting<RecipeDetailComponent>;
 
   const TEST_RECIPE: Recipe = {
     id: '1',
@@ -37,57 +35,71 @@ describe(RecipeDetailComponent.name, () => {
     lastEdited: new Date(),
   };
 
+  const createComponent = createRoutingFactory({
+    component: RecipeDetailComponent,
+    stubsEnabled: false,
+    routes: [...routes],
+    providers: [
+      provideLocationMocks(),
+      {
+        provide: RecipeService,
+        useValue: createRecipeServiceMock(TEST_RECIPE)
+      },
+      MatDialog,
+    ],
+  });
+
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [RecipeDetailComponent],
-      providers: [
-        provideLocationMocks(),
-        {
-          provide: RecipeService,
-          useValue: createRecipeServiceMock(TEST_RECIPE)
-        },
-        MatDialog,
-        provideRouter([...routes], withComponentInputBinding()),
-      ],
-    }).compileComponents();
-
-    const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl(
-      `/recipes/${TEST_RECIPE.id}`,
-      RecipeDetailComponent
-    );
-
-    fixture = TestBed.createComponent(RecipeDetailComponent);
-    componentInstance = fixture.componentInstance;
-    await fixture.whenStable();
+    spectator = createComponent({
+      props: {
+        recipeId: TEST_RECIPE.id,
+      },
+    });
+    spectator.setRouteUrl([
+      new UrlSegment('recipes', {recipeId: TEST_RECIPE.id}),
+    ]);
   });
 
   it('should create the component', () => {
-    expect(componentInstance).toBeTruthy();
+    expect(spectator.component).toBeTruthy();
   });
 
   it('should call getRecipe from RecipeService', () => {
-    const recipeService = TestBed.inject<RecipeService>(RecipeService);
-    const recipeServiceSpy = vi.spyOn(
-      recipeService,
-      'getRecipe'
-    );
+    const recipeService = spectator.inject(RecipeService);
+    const recipeServiceSpy = vi.spyOn(recipeService, 'getRecipe');
+
+    // Trigger input change to trigger toObservable(recipeId) logic
+    spectator.setInput('recipeId', TEST_RECIPE.id);
+
+    expect(recipeServiceSpy).toHaveBeenCalledWith(TEST_RECIPE.id);
+  });
+
+  it('should call deleteRecipe from RecipeService', () => {
+    const dialog = spectator.inject(MatDialog);
+    vi.spyOn(dialog, 'open').mockReturnValue({
+      afterClosed: () => of(true),
+    } as unknown as MatDialogRef<unknown, unknown>);
+
+    const recipeService = spectator.inject(RecipeService);
+    const recipeServiceSpy = vi.spyOn(recipeService, 'deleteRecipe');
+
+    spectator.click('app-delete-button > button');
+
+    expect(recipeServiceSpy).toHaveBeenCalledTimes(1);
     expect(recipeServiceSpy).toHaveBeenCalledWith(TEST_RECIPE.id);
   });
 
   it('should navigate after delete', async () => {
-    vi.spyOn(TestBed.inject<MatDialog>(MatDialog), 'open').mockReturnValue({
+    const dialog = spectator.inject(MatDialog);
+    vi.spyOn(dialog, 'open').mockReturnValue({
       afterClosed: () => of(true),
     } as unknown as MatDialogRef<unknown, unknown>);
 
-    const nativeElement = fixture.nativeElement as HTMLElement;
-    (
-      nativeElement.querySelector(
-        'app-delete-button > button'
-      ) as HTMLButtonElement
-    )?.click();
-    await fixture.whenStable();
+    spectator.click('app-delete-button > button');
 
-    expect(TestBed.inject(Location).path()).toBe(`/recipes`);
+    await spectator.fixture.whenStable();
+
+    expect(spectator.inject(Location).path()).toBe(`/recipes`);
   });
+
 });

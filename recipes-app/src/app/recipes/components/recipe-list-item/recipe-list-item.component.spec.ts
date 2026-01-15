@@ -1,19 +1,25 @@
 import {RecipeListItemComponent} from './recipe-list-item.component';
+import {createRoutingFactory, SpectatorRouting,} from '@ngneat/spectator/vitest';
+import {MatCardHeader, MatCardSubtitle, MatCardTitle,} from '@angular/material/card';
 import {routes} from '../../../app.routes';
 import {provideLocationMocks} from '@angular/common/testing';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {provideRouter} from '@angular/router';
-import {beforeEach, describe, it, expect} from 'vitest';
-import {RouterTestingHarness} from '@angular/router/testing';
+import {Location} from '@angular/common';
+import {beforeEach, describe, expect, it} from 'vitest';
 import { Recipe } from '../../models/recipe.model';
 import { Difficulty } from '../../models/difficulty.model';
 import { IngredientUnit } from '../../models/ingredient-unit.model';
 
+const baseUrl = 'http://localhost:3000';
+
 describe(RecipeListItemComponent.name, () => {
 
-  let fixture: ComponentFixture<RecipeListItemComponent>;
-  let componentInstance: RecipeListItemComponent;
-  let harness: RouterTestingHarness;
+  let spectator: SpectatorRouting<RecipeListItemComponent>;
+  const createComponent = createRoutingFactory({
+    component: RecipeListItemComponent,
+    stubsEnabled: false,
+    routes: [...routes],
+    providers: [provideLocationMocks()],
+  });
 
   const TEST_RECIPE: Recipe = {
     id: '1',
@@ -32,37 +38,51 @@ describe(RecipeListItemComponent.name, () => {
     preparation: 'Backen...',
     lastEdited: new Date(),
   };
-  beforeEach(async () => {
-    TestBed.configureTestingModule({
-      imports: [RecipeListItemComponent],
-      providers: [provideLocationMocks(), provideRouter([...routes])],
+
+  beforeEach(() => {
+    spectator = createComponent({
+      props: {
+        recipe: TEST_RECIPE,
+      },
     });
-
-    fixture = TestBed.createComponent(RecipeListItemComponent);
-    componentInstance = fixture.componentInstance;
-    fixture.componentRef.setInput('recipe', TEST_RECIPE);
-
-    harness = await RouterTestingHarness.create('/recipes');
   });
 
   it('should create the component', () => {
-    expect(componentInstance).toBeTruthy();
+    expect(spectator.component).toBeTruthy();
   });
 
   describe('header', () => {
     it('should render a mat-card-header', () => {
-      const nativeElement = fixture.nativeElement as HTMLElement;
-      expect(nativeElement.querySelectorAll('mat-card-header').length).toBe(1);
+      expect(spectator.queryAll(MatCardHeader).length).toBe(1);
+    });
+
+    it('should render a img inside mat-card-header', () => {
+      const img = spectator.query('mat-card-header > img') as HTMLImageElement;
+      expect(img.src).toBe(`${baseUrl}${TEST_RECIPE.img}`);
     });
 
     it('should render a title inside mat-card-header', () => {
-      const nativeElement = fixture.nativeElement as HTMLElement;
-      expect(nativeElement.querySelector('mat-card-title')).toBeTruthy();
+      expect(spectator.query(MatCardTitle)).toBeTruthy();
     });
 
     it('should render subtitle img inside mat-card-header', () => {
-      const nativeElement = fixture.nativeElement as HTMLElement;
-      expect(nativeElement.querySelector('mat-card-subtitle')).toBeTruthy();
+      expect(spectator.query(MatCardSubtitle)).toBeTruthy();
+    });
+  });
+
+  describe('actions', () => {
+    it('should render a link to recipe details', () => {
+      const anchor = spectator.query<HTMLAnchorElement>('mat-card-actions > a');
+      expect(anchor?.href).toBe(`${baseUrl}/recipes/${TEST_RECIPE.id}`);
+    });
+
+    it('should navigate to recipe details page', async () => {
+      spectator.click('mat-card-actions > a');
+      await spectator.fixture.whenStable();
+
+      expect(spectator.inject(Location).path()).toBe(
+        `/recipes/${TEST_RECIPE.id}`
+      );
     });
   });
 });

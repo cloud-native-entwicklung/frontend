@@ -6,21 +6,27 @@ vi.mock('@app/environments', () => ({
 }));
 
 import {RecipeService} from './recipe.service';
-import {TestBed} from '@angular/core/testing';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {HttpTestingController, provideHttpClientTesting,} from '@angular/common/http/testing';
+import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import { Recipe, RecipeDraft, RecipeUpdate } from '../../models/recipe.model';
 import { RecipeRequestDto } from './models/recipe-dto.model';
 import { IngredientUnit } from '../../models/ingredient-unit.model';
 import { Difficulty } from '../../models/difficulty.model';
+import {createServiceFactory, SpectatorService} from "@ngneat/spectator/vitest";
 
 describe(RecipeService.name, () => {
 
   const baseUrl = 'http://localhost:3000/';
+  let spectator: SpectatorService<RecipeService>;
   let service: RecipeService;
   let httpMock: HttpTestingController;
 
   const TEST_RECIPE_ID: Recipe['id'] = '1';
+
+  const createService = createServiceFactory({
+    service: RecipeService,
+    providers: [provideHttpClientTesting()]
+  });
 
   const TEST_RECIPE_DRAFT: RecipeDraft = {
     name: 'Pizza',
@@ -164,13 +170,9 @@ describe(RecipeService.name, () => {
   };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        provideHttpClientTesting()
-      ]
-    });
-    service = TestBed.inject(RecipeService);
-    httpMock = TestBed.inject(HttpTestingController);
+    spectator = createService();
+    service = spectator.service;
+    httpMock = spectator.inject(HttpTestingController);
   });
 
   it('should call "recipes" endpoint with HTTP.GET Method', () => {
