@@ -1,21 +1,6 @@
 <div class="grid-container">
     @for (recipe of recipes; track $index) {
-        <mat-card appearance="outlined">
-            <mat-card-header>
-                <img mat-card-avatar [src]="recipe.img">
-                <mat-card-title>{{ recipe.name }}</mat-card-title>
-                <mat-card-subtitle>Vom: {{ recipe.lastEdited | date: 'dd.MM.yyyy' }}</mat-card-subtitle>
-            </mat-card-header>
-            <img mat-card-image [src]="recipe.img">
-            <mat-card-content>
-                <p><b>Dauer:</b> {{ recipe.duration }} Min.</p>
-                <p><b>Schwierigkeit:</b> {{ getDifficultyLabel(recipe.difficulty) }}</p>
-            </mat-card-content>
-            <mat-divider></mat-divider>
-            <mat-card-actions>
-                <a href="#" mat-button>Anzeigen</a>
-            </mat-card-actions>
-        </mat-card>
+        <app-recipe-list-item [recipe]="recipe"/>
     } @empty {
         <p class="text-center grid-full">Keine Rezepte vorhanden</p>
     }
