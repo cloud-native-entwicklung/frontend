@@ -7,3 +7,4 @@
 .history/
 *.vsix
 .idea
+out

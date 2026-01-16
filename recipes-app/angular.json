@@ -34,7 +34,10 @@
             "styles": [
               "src/styles.scss"
             ],
-            "scripts": []
+            "scripts": [],
+            "server": false,
+            "prerender": false,
+            "ssr": false
           },
           "configurations": {
             "production": {
