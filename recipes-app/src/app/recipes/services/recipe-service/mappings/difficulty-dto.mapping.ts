@@ -13,3 +13,14 @@ export function mapDifficultyDtoToDifficulty(difficultyDto: DifficultyDto): Diff
       throw new Error(`Unknown difficulty: ${difficultyDto}`);
   }
 }
+
+export function mapDifficultyToDifficultyDto(difficulty: Difficulty): DifficultyDto {
+  switch (difficulty) {
+    case Difficulty.EASY:
+      return 'easy';
+    case Difficulty.MEDIUM:
+      return 'medium';
+    case Difficulty.HARD:
+      return 'hard';
+  }
+}
