@@ -25,4 +25,9 @@ export const routes: Routes = [
     component: RecipeDetailComponent,
     title: 'Recipe Detail',
   },
+  {
+    path: 'recipes/edit/:recipeId',
+    component: RecipeFormComponent,
+    title: 'Edit Recipe',
+  },
 ];
