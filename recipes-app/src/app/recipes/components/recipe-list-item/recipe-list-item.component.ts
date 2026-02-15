@@ -4,12 +4,13 @@ import {MatButtonModule} from '@angular/material/button';
 import {MatCardModule} from '@angular/material/card';
 import {MatDividerModule} from '@angular/material/divider';
 import {MatGridListModule} from '@angular/material/grid-list';
+import {RouterLink} from "@angular/router";
 import {DatePipe} from "@angular/common";
 import {Difficulty} from '../../models/difficulty.model';
 
 @Component({
   selector: 'app-recipe-list-item',
-  imports: [MatCardModule, MatButtonModule, MatDividerModule, MatGridListModule, DatePipe],
+  imports: [MatCardModule, MatButtonModule, MatDividerModule, MatGridListModule, DatePipe, RouterLink],
   templateUrl: './recipe-list-item.component.html'
 })
 export class RecipeListItemComponent {
