@@ -1,31 +1,26 @@
-import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {AppComponent} from './app.component';
 import {provideRouter} from '@angular/router';
 import {describe, it, expect, beforeEach} from 'vitest';
+import {createComponentFactory, Spectator} from "@ngneat/spectator/vitest";
 
 describe('AppComponent', () => {
 
-  let fixture: ComponentFixture<AppComponent>;
-  let componentInstance: AppComponent;
+  let spectator: Spectator<AppComponent>;
+  const createComponent = createComponentFactory({
+    component: AppComponent,
+    providers: [provideRouter([])],
+  });
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [AppComponent],
-      providers: [provideRouter([])],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(AppComponent);
-    componentInstance = fixture.componentInstance;
+  beforeEach(() => {
+    spectator = createComponent();
   });
 
   it('should create the app', () => {
-    expect(componentInstance).toBeTruthy();
+    expect(spectator.component).toBeTruthy();
   });
 
   it('should render title', () => {
-    fixture.detectChanges();
-    const nativeElement = fixture.nativeElement as HTMLElement;
-    expect(nativeElement.querySelector('.nav-headline')?.textContent).toContain(
+    expect(spectator.query('.nav-headline')?.textContent).toContain(
       'Meine Rezepte'
     );
   });
